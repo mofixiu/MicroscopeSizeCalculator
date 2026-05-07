@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}History | Microscope Specimen Size Calculator{% endblock %}
+{% block content %}
+<section class="panel history-page">
+  <div class="section-header">
+    <div>
+      <p class="eyebrow">Saved calculations</p>
+      <h1>Manage database records</h1>
+    </div>
+    <form method="post" action="{{ url_for('history_clear') }}" onsubmit="return confirm('Delete all records?');">
+      <button type="submit" class="danger">Clear all</button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Image</th>
+          <th>Measured</th>
+          <th>Microscope</th>
+          <th>Magnification</th>
+          <th>Result</th>
+          <th>Unit</th>
+          <th>Created</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in records %}
+          <tr>
+            <td>{{ record.id }}</td>
+            <td>{{ record.username }}</td>
+            <td>{{ record.image_filename or '—' }}</td>
+            <td>{{ "%.6g"|format(record.measured_size_mm) }} mm</td>
+            <td>{{ record.microscope_type }}</td>
+            <td>{{ "%.0f"|format(record.magnification_factor) }}x</td>
+            <td>{{ "%.6g"|format(record.real_size_converted) }}</td>
+            <td>{{ record.output_unit }}</td>
+            <td>{{ record.created_at }}</td>
+            <td>
+              <form method="post" action="{{ url_for('history_delete', record_id=record.id) }}" onsubmit="return confirm('Delete this record?');">
+                <button type="submit" class="danger ghost">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="10">No saved records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

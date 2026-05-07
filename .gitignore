@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.DS_Store
+data/calculations.sqlite3
+static/uploads/*
+!static/uploads/.gitkeep
+!data/.gitkeep

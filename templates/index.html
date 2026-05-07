@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Calculator | Microscope Specimen Size Calculator{% endblock %}
+{% block content %}
+<main class="hero-grid">
+  <section class="hero-copy">
+    <p class="eyebrow">CSC 442 Project 1</p>
+    <h1>Calculate true specimen size from microscope measurements.</h1>
+    <p class="hero-text">
+      Upload an image, enter the measured size, choose the microscope type from the dropdown, and the app handles the conversion automatically.
+    </p>
+    <div class="stat-row">
+      <div class="stat-card"><span>Formula</span><strong>Measured ÷ Magnification</strong></div>
+      <div class="stat-card"><span>Storage</span><strong>SQLite history</strong></div>
+    </div>
+  </section>
+
+  <section class="panel form-panel">
+    <h2>New Calculation</h2>
+    <form method="post" enctype="multipart/form-data" class="calculator-form">
+      <label>
+        <span>Username</span>
+        <input type="text" name="username" placeholder="Enter your username" required>
+      </label>
+      <label>
+        <span>Measured size (mm)</span>
+        <input type="number" name="measured_size_mm" min="0" step="any" placeholder="0.00" required>
+      </label>
+      <label>
+        <span>Microscope type</span>
+        <select name="microscope_type" required>
+          <option value="" disabled selected>Select microscope</option>
+          {% for microscope_type, factor in microscope_types.items() %}
+            <option value="{{ microscope_type }}">{{ microscope_type }} ({{ factor|int }}x)</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>Output unit</span>
+        <select name="output_unit" required>
+          <option value="" disabled selected>Select output unit</option>
+          {% for unit, label in output_units.items() %}
+            <option value="{{ unit }}">{{ label[0] }} ({{ unit }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>Specimen image</span>
+        <input type="file" name="specimen_image" accept="image/png,image/jpeg,image/gif,image/webp">
+      </label>
+      <button type="submit">Calculate and Save</button>
+    </form>
+  </section>
+
+  <section class="panel result-panel">
+    <h2>Result</h2>
+    {% if result %}
+      <div class="result-box">
+        <div class="result-value">{{ "%.6g"|format(result.real_size_converted) }} {{ result.output_unit }}</div>
+        <pre>{{ breakdown }}</pre>
+      </div>
+      {% if preview_url %}
+        <img class="preview-image" src="{{ preview_url }}" alt="Uploaded specimen preview">
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <p>No calculation yet.</p>
+        <span>Your result will appear here after you submit the form.</span>
+      </div>
+    {% endif %}
+  </section>
+</main>
+
+<section class="panel history-preview">
+  <div class="section-header">
+    <h2>Recent Records</h2>
+    <a href="{{ url_for('history') }}">View all</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Measured</th>
+          <th>Result</th>
+          <th>Microscope</th>
+          <th>Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in recent_calculations %}
+          <tr>
+            <td>{{ record.id }}</td>
+            <td>{{ record.username }}</td>
+            <td>{{ "%.6g"|format(record.measured_size_mm) }} mm</td>
+            <td>{{ "%.6g"|format(record.real_size_converted) }} {{ record.output_unit }}</td>
+            <td>{{ record.microscope_type }}</td>
+            <td>{{ record.created_at }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6">No saved calculations yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
